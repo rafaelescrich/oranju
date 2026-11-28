@@ -1,0 +1,12 @@
+.armbian/
+*.img
+*.img.xz
+*.img.gz
+SHA256SUMS
+SHA256SUMS.asc
+*.asc
+!keys/*.gpg
+.userpatches-cache/
+__pycache__/
+*.swp
+.DS_Store

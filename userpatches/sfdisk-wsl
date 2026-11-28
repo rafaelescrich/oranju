@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Work around a WSL2 kernel bug where util-linux libfdisk's final global
+# sync() blocks forever on an unrelated stale FUSE superblock. sfdisk still
+# calls fsync() on the image file before this global sync.
+set -euo pipefail
+
+helper="$(mktemp /tmp/oranju-nosync.XXXXXX.so)"
+trap 'rm -f "${helper}"' EXIT
+
+cc -shared -fPIC -x c -o "${helper}" - <<'EOF'
+#include <unistd.h>
+void sync(void) { }
+EOF
+
+LD_PRELOAD="${helper}" /usr/sbin/sfdisk "$@"

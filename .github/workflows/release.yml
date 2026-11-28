@@ -1,0 +1,82 @@
+name: Publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release (ex: v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Oranju
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+
+      - name: Import GPG key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.ORANJU_GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.ORANJU_GPG_PASSPHRASE }}
+        run: |
+          if [[ -z "${GPG_PRIVATE_KEY}" ]]; then
+            echo "ORANJU_GPG_PRIVATE_KEY não definido — release sem assinatura GPG."
+            exit 0
+          fi
+          echo "${GPG_PRIVATE_KEY}" | gpg --batch --import
+          echo "default-cache-ttl 3600" >> ~/.gnupg/gpg-agent.conf
+          if [[ -n "${GPG_PASSPHRASE}" ]]; then
+            echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf
+            gpg-connect-agent reloadagent /bye || true
+          fi
+
+      - name: Build image
+        env:
+          ARMBIAN_DIR: ${{ github.workspace }}/.armbian/build
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build.sh RELEASE=resolute BRANCH=current
+
+      - name: Sign checksums
+        env:
+          ORANJU_GPG_KEY_ID: ${{ secrets.ORANJU_GPG_KEY_ID }}
+        run: |
+          ./scripts/sign-release.sh .armbian/build/output/images '*.img*'
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          NOTES="$(cat <<EOF
+          ## Oranju ${TAG}
+
+          Imagem headless para Orange Pi Zero 2W:
+          - Ubuntu 26.04 LTS (resolute) userspace
+          - Kernel Armbian \`current\`
+          - Cockpit em :9090
+          - Sem senha na imagem — use \`/boot/authorized_keys\`
+
+          Verifique \`SHA256SUMS\` e \`SHA256SUMS.asc\` antes de gravar.
+          EOF
+          )"
+          gh release create "${TAG}" \
+            --title "Oranju ${TAG}" \
+            --notes "${NOTES}" \
+            .armbian/build/output/images/*.img* \
+            .armbian/build/output/images/SHA256SUMS* \
+            || gh release upload "${TAG}" \
+              .armbian/build/output/images/*.img* \
+              .armbian/build/output/images/SHA256SUMS* \
+              --clobber

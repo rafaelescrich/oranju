@@ -1,0 +1,17 @@
+[connection]
+id=Oranju USB
+uuid=cc706776-c17d-4c2d-b608-c61fc3bc7af2
+type=ethernet
+interface-name=usb0
+autoconnect=true
+autoconnect-priority=100
+
+[ethernet]
+cloned-mac-address=02:1a:11:00:00:02
+
+[ipv4]
+address1=192.168.7.2/24
+method=shared
+
+[ipv6]
+method=disabled

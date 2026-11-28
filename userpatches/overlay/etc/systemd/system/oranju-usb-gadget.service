@@ -1,0 +1,16 @@
+[Unit]
+Description=Oranju USB-C Ethernet and serial gadget
+After=local-fs.target systemd-modules-load.service
+Before=NetworkManager.service ssh.service sshd.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/oranju/setup-usb-gadget.sh
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=45
+
+[Install]
+WantedBy=multi-user.target

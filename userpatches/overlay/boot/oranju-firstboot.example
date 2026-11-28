@@ -1,0 +1,23 @@
+# Exemplo completo de firstboot Armbian (NÃO vai para a imagem de release).
+# Para usar: grave a imagem, monte o rootfs e substitua /root/.not_logged_in_yet
+# ou copie para userpatches/firstboot.conf antes de um build local privado.
+#
+# Nunca faça commit de senhas ou Wi-Fi PSK reais.
+
+SET_LANG_BASED_ON_LOCATION="n"
+PRESET_LOCALE="pt_BR.UTF-8"
+PRESET_TIMEZONE="America/Sao_Paulo"
+
+PRESET_NET_CHANGE_DEFAULTS="1"
+PRESET_NET_ETHERNET_ENABLED="1"
+PRESET_NET_WIFI_ENABLED="1"
+PRESET_NET_WIFI_SSID="MinhaRede"
+PRESET_NET_WIFI_KEY="trocar"
+PRESET_NET_WIFI_COUNTRYCODE="BR"
+PRESET_CONNECT_WIRELESS="n"
+
+PRESET_USER_NAME="oranju"
+PRESET_USER_KEY="https://github.com/SEU_USUARIO.keys"
+PRESET_DEFAULT_REALNAME="Oranju"
+PRESET_USER_SHELL="bash"
+# Sem PRESET_USER_PASSWORD / PRESET_ROOT_PASSWORD

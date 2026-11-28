@@ -1,0 +1,22 @@
+[Unit]
+Description=OrangeForge first-boot provisioning (OPI_CONFIG)
+Documentation=file:///opi-config/README.txt
+After=local-fs.target NetworkManager.service
+Wants=NetworkManager.service
+Before=ssh.service sshd.service
+# Do NOT Before=ssh — Zero2W hung_task deadlocks were seen with agetty/sshd under boot load.
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/libexec/orangeforge-firstboot
+RemainAfterExit=yes
+TimeoutStartSec=180
+StandardOutput=append:/opi-config/logs/firstboot.log
+StandardError=append:/opi-config/logs/firstboot.log
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

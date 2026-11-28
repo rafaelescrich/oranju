@@ -1,0 +1,16 @@
+[Unit]
+Description=Activate Oranju USB-C recovery network
+After=NetworkManager.service oranju-usb-gadget.service
+Requires=NetworkManager.service oranju-usb-gadget.service
+Before=ssh.service sshd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/oranju/activate-usb-network.sh
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

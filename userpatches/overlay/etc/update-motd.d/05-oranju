@@ -1,0 +1,7 @@
+#!/bin/sh
+# Motd Oranju — leve, sem dependências extras
+printf '\n'
+printf '  Oranju — Orange Pi Zero 2W\n'
+printf '  Ubuntu userspace + Armbian current\n'
+printf '  Admin: https://%%s:9090  (Cockpit)\n' "$(hostname -f 2>/dev/null || hostname)"
+printf '\n'

@@ -1,0 +1,19 @@
+#cloud-config
+# Oranju — seed cloud-init opcional (Ubuntu NoCloud).
+# Copie para /boot/user-data se cloud-init estiver ativo na imagem.
+# Preferência Oranju: /boot/authorized_keys (mais simples no Armbian minimal).
+
+hostname: oranju
+manage_etc_hosts: true
+users:
+  - name: oranju
+    groups: [sudo, netdev]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY
+ssh_pwauth: false
+package_update: false
+timezone: America/Sao_Paulo
+locale: pt_BR.UTF-8

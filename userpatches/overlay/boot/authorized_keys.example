@@ -1,0 +1,8 @@
+# Copie este arquivo para /boot/authorized_keys (partição boot do microSD)
+# com uma chave pública por linha, depois ligue a placa.
+#
+# Exemplo:
+#   ssh-ed25519 AAAA... user@host
+#
+# No primeiro boot o serviço oranju-boot-keys cria o usuário "oranju"
+# com login apenas por chave SSH (sem senha na imagem).

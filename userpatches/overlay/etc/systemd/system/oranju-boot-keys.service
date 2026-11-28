@@ -1,0 +1,16 @@
+[Unit]
+Description=Oranju apply SSH keys from /boot
+DefaultDependencies=no
+After=local-fs.target
+Before=getty.target ssh.service sshd.service armbian-firstrun.service
+ConditionPathExists=|/boot/authorized_keys
+ConditionPathExists=|/boot/oranju_authorized_keys
+ConditionPathExists=|/opi-config/authorized_keys
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/oranju/apply-boot-keys.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
